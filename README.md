@@ -110,7 +110,7 @@ The server expects:
 - `ConnectionStrings:DefaultConnection`
 - `RateLimiting:JwtSettings:Issuer`
 - `RateLimiting:JwtSettings:Audience`
-- `RateLimiting:JwtSettings:SecretKey`
+- `RateLimiting:JwtSettings:SecretKey` (at least 32 bytes; there is no default, and the server does not start without it)
 
 > Note: The JWT section key is **RateLimiting:JwtSettings** in `Program.cs`.
 
@@ -123,7 +123,12 @@ dotnet user-secrets init
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=.;Database=GiftRaffleDb;Trusted_Connection=True;TrustServerCertificate=True;"
 dotnet user-secrets set "RateLimiting:JwtSettings:Issuer" "GiftRaffleApi"
 dotnet user-secrets set "RateLimiting:JwtSettings:Audience" "GiftRaffleClient"
-dotnet user-secrets set "RateLimiting:JwtSettings:SecretKey" "PUT_A_STRONG_SECRET_KEY_HERE"
+
+# Generate a random signing key
+$bytes = New-Object byte[] 48
+[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+$jwtKey = [Convert]::ToBase64String($bytes)
+dotnet user-secrets set "RateLimiting:JwtSettings:SecretKey" $jwtKey
 ```
 
 ### Option B — Environment Variables
@@ -132,7 +137,12 @@ dotnet user-secrets set "RateLimiting:JwtSettings:SecretKey" "PUT_A_STRONG_SECRE
 $env:ConnectionStrings__DefaultConnection="Server=.;Database=GiftRaffleDb;Trusted_Connection=True;TrustServerCertificate=True;"
 $env:RateLimiting__JwtSettings__Issuer="GiftRaffleApi"
 $env:RateLimiting__JwtSettings__Audience="GiftRaffleClient"
-$env:RateLimiting__JwtSettings__SecretKey="PUT_A_STRONG_SECRET_KEY_HERE"
+
+# Generate a random signing key
+$bytes = New-Object byte[] 48
+[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+$jwtKey = [Convert]::ToBase64String($bytes)
+$env:RateLimiting__JwtSettings__SecretKey=$jwtKey
 ```
 
 ---
