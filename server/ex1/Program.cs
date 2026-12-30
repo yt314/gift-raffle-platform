@@ -94,7 +94,13 @@ try
 
 
     var jwtSettings = builder.Configuration.GetSection("RateLimiting:JwtSettings");
-    var secretKey = jwtSettings["SecretKey"] ?? "VeryStrongDefaultKey123!";
+    var secretKey = jwtSettings["SecretKey"];
+
+    // אין מפתח ברירת מחדל: בלי מפתח חתימה תקין האפליקציה לא עולה
+    if (string.IsNullOrWhiteSpace(secretKey))
+        throw new InvalidOperationException("RateLimiting:JwtSettings:SecretKey is not configured.");
+    if (Encoding.UTF8.GetByteCount(secretKey) < 32)
+        throw new InvalidOperationException("RateLimiting:JwtSettings:SecretKey must be at least 32 bytes (256 bits) for HMAC-SHA256.");
 
     builder.Services.AddAuthentication(options =>
     {
